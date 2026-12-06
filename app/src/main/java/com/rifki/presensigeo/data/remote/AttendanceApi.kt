@@ -6,7 +6,6 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface AttendanceApi {
-
     @POST("api/attendance")
     suspend fun postAttendance(
         @Body request: AttendanceRequest

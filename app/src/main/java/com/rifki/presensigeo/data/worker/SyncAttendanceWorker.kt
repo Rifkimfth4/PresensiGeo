@@ -1,6 +1,7 @@
 package com.rifki.presensigeo.data.worker
 
 import android.content.Context
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.rifki.presensigeo.data.local.AppDatabase
@@ -19,6 +20,8 @@ class SyncAttendanceWorker(
     override suspend fun doWork(): Result {
         val dao = AppDatabase.getDatabase(applicationContext).attendanceDao()
         val pendingList = dao.getPendingAttendances()
+
+        Log.d("SYNC_DEBUG", "Antrean pending ditemukan: ${pendingList.size}")
 
         if (pendingList.isEmpty()) {
             return Result.success()
@@ -43,14 +46,26 @@ class SyncAttendanceWorker(
                     recordedAt = isoFormatter.format(Date(item.recordedAt))
                 )
 
+                Log.d("SYNC_DEBUG", "Mengirim UUID: ${item.clientUuid}")
                 val response = RetrofitClient.api.postAttendance(request)
+
                 if (response.isSuccessful) {
                     dao.markAsSynced(item.clientUuid)
+                    Log.d("SYNC_DEBUG", "Sukses terkirim (HTTP ${response.code()}): ${item.clientUuid}")
                 } else {
                     hasFailure = true
+                    Log.e(
+                        "SYNC_DEBUG",
+                        "HTTP Gagal (${response.code()}): ${response.errorBody()?.string()}"
+                    )
                 }
             } catch (e: Exception) {
                 hasFailure = true
+                Log.e(
+                    "SYNC_DEBUG",
+                    "Exception saat kirim: ${e.javaClass.simpleName} -> ${e.message}",
+                    e
+                )
             }
         }
 

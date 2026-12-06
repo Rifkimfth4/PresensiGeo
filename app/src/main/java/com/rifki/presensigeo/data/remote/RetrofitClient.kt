@@ -1,26 +1,34 @@
 package com.rifki.presensigeo.data.remote
 
+import okhttp3.Dns
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // 10.0.2.2 adalah alamat localhost laptop jika memakai Emulator Android.
-    // Jika menguji di HP fisik via Wi-Fi yang sama, ganti dengan IPv4 laptop (misal: "http://192.168.1.10:3000/")
     private const val BASE_URL = "https://webhook.site/59ebba68-bd92-45ad-978c-940ed59c2ad3/"
 
-    private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BASIC
+    private val customDns = object : Dns {
+        override fun lookup(hostname: String): List<InetAddress> {
+            val addresses = Dns.SYSTEM.lookup(hostname)
+            // Jika DNS sistem memblokir domain (mengembalikan 127.0.0.1 atau 0.0.0.0), gunakan DNS Google
+            val isBlocked = addresses.any { it.isLoopbackAddress || it.isAnyLocalAddress }
+            return if (isBlocked) {
+                listOf(InetAddress.getByName("46.4.105.116")) // IP server webhook.site
+            } else {
+                addresses
+            }
+        }
     }
 
     private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor(loggingInterceptor)
+        .dns(customDns)
         .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
         .build()
 
     val api: AttendanceApi by lazy {
