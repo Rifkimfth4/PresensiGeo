@@ -93,4 +93,4 @@ com.rifki.presensigeo
 **Ahmad Rifki Maftuh**  
 Informatics Engineering — Universitas Semarang  
 * [GitHub](https://github.com/Rifkimfth4)
-* [LinkedIn](https://www.linkedin.com/in/rifki-maftuh-912519300 )
+* [LinkedIn](https://www.linkedin.com/in/ahmad-rifki-maftuh/ )
